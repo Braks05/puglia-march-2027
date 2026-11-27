@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Puglia March 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: phone-first stack of listing cards under a sticky Lecce/Bari switch.
+   Lecce wears the honey of pietra leccese, Bari the blue of the Adriatic. */
+:root{
+  --bg:#F4F5F2; --surface:#FFFFFF; --ink:#1B2430; --muted:#5D6772; --line:#E0E3E0;
+  --lecce:#A8661C; --bari:#1D6A88; --accent:var(--lecce);
+  --good:#2D7A4C; --bad:#B2432A; --unk:#7A6F5C; --heart:#D2304B;
+  --chip:#EEF0EC;
+  --display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#11161B; --surface:#1A2128; --ink:#E7EBEE; --muted:#9CA6B0; --line:#2A333C;
+  --lecce:#DB9A4C; --bari:#5BB1D4; --good:#6CC08E; --bad:#E58468; --unk:#C2B59A; --heart:#F0627A;
+  --chip:#232B33; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#11161B; --surface:#1A2128; --ink:#E7EBEE; --muted:#9CA6B0; --line:#2A333C;
+  --lecce:#DB9A4C; --bari:#5BB1D4; --good:#6CC08E; --bad:#E58468; --unk:#C2B59A; --heart:#F0627A;
+  --chip:#232B33; color-scheme:dark }
+body.bari{ --accent:var(--bari) }
+body.lecce{ --accent:var(--lecce) }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:0 48px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top, 0px);z-index:10;background:var(--bg)}
+.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+header.top{padding-top:20px;display:flex;flex-direction:column;gap:6px}
+header.top h1{font-size:30px;font-weight:800;letter-spacing:-.01em;line-height:1.1}
+header.top p{margin:0;color:var(--muted);font-size:14px}
+
+.switch{position:sticky;top:env(safe-area-inset-top, 0px);z-index:5;background:var(--bg);padding-block:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--chip);border-radius:14px;padding:4px;gap:4px}
+.seg button{font:600 16px/1 var(--display);border:0;border-radius:10px;padding:13px 8px;background:transparent;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgb(0 0 0 / .12)}
+.seg small{display:block;font:500 12px/1.3 var(--body);margin-top:4px;color:var(--muted)}
+
+.favs{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.favs h2{font-size:18px;display:flex;align-items:center;gap:8px}
+.favs h2 svg{color:var(--heart)}
+.favs ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.favs li button{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:12px;width:100%;padding:8px 0;border-top:1px solid var(--line)}
+.favs li:first-child button{border-top:0}
+.favs li .fn{font-weight:600;min-width:0}
+.favs li .fc{color:var(--muted);font-size:13px;font-weight:400}
+.favs li .fp{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.favs .empty{margin:0;color:var(--muted);font-size:14px}
+
+.intro{font-size:14px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.intro b{color:var(--ink);font-weight:600}
+
+.list{display:flex;flex-direction:column;gap:22px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;scroll-margin-top:90px}
+.photos{position:relative}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:4/3;max-width:100%;background:var(--chip)}
+.track::-webkit-scrollbar{display:none}
+.track img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start}
+.count{position:absolute;left:12px;bottom:12px;background:rgb(0 0 0 / .55);color:#fff;font:600 12px/1 var(--body);padding:6px 9px;border-radius:99px;font-variant-numeric:tabular-nums}
+.rank{position:absolute;left:12px;top:12px;background:var(--surface);color:var(--ink);font:700 12px/1 var(--body);padding:7px 10px;border-radius:99px}
+.fav{position:absolute;right:10px;top:10px;width:46px;height:46px;border-radius:50%;border:0;background:var(--surface);display:grid;place-items:center;cursor:pointer;color:var(--muted);box-shadow:0 1px 4px rgb(0 0 0 / .2)}
+.fav[aria-pressed="true"]{color:var(--heart)}
+.fav svg{width:24px;height:24px}
+.fav[aria-pressed="true"] svg path{fill:currentColor}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:rgb(255 255 255 / .85);color:#1B2430;cursor:pointer;display:none;place-items:center;font-size:20px;line-height:1}
+.nav.prev{left:8px}.nav.next{right:8px}
+@media (hover:hover){ .nav{display:grid} }
+
+.body{padding:16px 16px 14px;display:flex;flex-direction:column;gap:14px}
+.title h3{font-size:21px;font-weight:600;line-height:1.2}
+.title h3 a{color:var(--ink);text-decoration:none}
+.title h3 a:hover{text-decoration:underline}
+.title .sub{color:var(--muted);font-size:13.5px;margin-top:4px}
+.badge{display:inline-block;font:600 11px/1 var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--accent);border:1px solid currentColor;border-radius:99px;padding:4px 8px;margin-bottom:8px}
+
+.price{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:12px;background:var(--chip)}
+.price .big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.price .amt{font:800 30px/1 var(--display);color:var(--accent);font-variant-numeric:tabular-nums}
+.price .per{font-weight:600}
+.price .split{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.price .was{text-decoration:line-through}
+.others{list-style:none;margin:4px 0 0;padding:8px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.others li{display:flex;justify-content:space-between;gap:10px}
+.others .nv{color:var(--bad)}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.chips li{font-size:13px;font-weight:500;padding:6px 10px;border-radius:99px;background:var(--chip);display:flex;align-items:center;gap:6px}
+.chips li::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--unk)}
+.chips li.y::before{background:var(--good)}
+.chips li.n::before{background:var(--bad)}
+
+dl.facts{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+dl.facts dt{color:var(--muted)}
+dl.facts dd{margin:0;min-width:0}
+.nc{color:var(--unk);font-style:italic}
+
+.card footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 16px 14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.cta{display:block;text-align:center;font-weight:600;text-decoration:none;color:var(--surface);background:var(--accent);border-radius:12px;padding:12px}
+
+details.out{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 16px;font-size:14px}
+details.out summary{cursor:pointer;font-weight:600}
+details.out ul{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px;color:var(--muted)}
+details.out li b{color:var(--ink);font-weight:500}
+.foot{font-size:12.5px;color:var(--muted)}
+@media (prefers-reduced-motion: reduce){ .track{scroll-behavior:auto} }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Puglia, March 2027</h1>
+    <p>Entire home with outdoor space for 3 adults, 7 nights, walking distance to the station. Only homes that are free in at least one period and stay under €800 all-in.</p>
+  </header>
+
+  <div class="switch" role="group" aria-label="Choose a city">
+    <div class="seg">
+      <button type="button" id="btn-lecce" data-city="lecce" aria-pressed="true">Lecce<small id="n-lecce"></small></button>
+      <button type="button" id="btn-bari" data-city="bari" aria-pressed="false">Bari<small id="n-bari"></small></button>
+    </div>
+  </div>
+
+  <section class="favs" aria-labelledby="fav-h">
+    <h2 id="fav-h"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3.1 4.5 6.8 4.5c2 0 3.4 1.1 4.2 2.4.8-1.3 2.2-2.4 4.2-2.4 3.7 0 5.9 3.8 4.4 7.2C19.5 16.4 12 21 12 21z"/></svg>Our favourites</h2>
+    <ul id="fav-list"></ul>
+    <p class="empty" id="fav-empty">Tap the heart on an apartment to save it here. Each phone remembers its own hearts.</p>
+  </section>
+
+  <div class="intro" id="intro"></div>
+  <div class="list" id="list"></div>
+  <details class="out" id="out"></details>
+  <p class="foot">Prices and availability checked on 27 November 2026 on airbnb.com and booking.com, not logged in, currency EUR, 3 adults. Prices may have changed since. "Not checked" means the listing doesn't say, or I couldn't verify it. Walking times marked "estimated" are calculated from the listing's map pin; Airbnb deliberately shifts that pin a few hundred metres.</p>
+</div>
+
+<script>
+const PERIODS = [
+  {k:"p1", label:"12–19 Mar", days:"Fri–Fri", ci:"2027-03-12", co:"2027-03-19"},
+  {k:"p2", label:"13–20 Mar", days:"Sat–Sat", ci:"2027-03-13", co:"2027-03-20"},
+  {k:"p3", label:"14–21 Mar", days:"Sun–Sun", ci:"2027-03-14", co:"2027-03-21"},
+];
+const TAX = { lecce: 31.5, bari: 24 };
+const TAXNOTE = {
+  lecce: "Lecce tourist tax: €1.50 per person per night (short-term rentals, low season Nov–Mar), max. 7 nights = <b>€31.50</b> for the three of you. Checked on comune.lecce.it: new rates apply since 1 April 2026, but short-term rentals in low season stay at €1.50.",
+  bari: "Bari tourist tax: €2 per person per night, max. 4 nights = <b>€24</b> for the three of you. Checked on comune.bari.it, unchanged."
+};
+const ALLIN = "All-in = the total price the site shows (rent + cleaning + service fees) + tourist tax. I always added the tax on top. I didn't check per home whether the site already includes it, so the real price may come out slightly lower.";
+
+const L = (id,dir,n)=>Array.from({length:n},(_,i)=>`img/${dir}-${i+1}.jpg`);
+const A = []; // apartments
+const add = o => A.push(o);
+
+/* ---------- LECCE ---------- */
+add({ key:"tower", city:"lecce", mine:true, src:"Airbnb", id:"645592201525849316",
+  name:"Independent tower with panoramic terrace", photos:L(0,"tower",5),
+  area:"Historic centre, close to the Duomo (per host)", old:"y", oldTxt:"Old town",
+  walk:"≈ 8 min (estimated)", beds:"1 bedroom: 1 double bed · living room: 1 sofa bed", real:"n",
+  outdoor:"Private terrace on 2 levels, for eating outside", outShort:"Terrace", view:"View over the historic centre (per host)",
+  sea:"n", heat:"y", heatTxt:"Yes, plus fireplace", rating:"4.94", reviews:217,
+  cancel:"Free cancellation until 7 March (for 12–19 Mar).",
+  prices:{p1:{t:506},p2:{t:506},p3:{t:506}}, extra:"17th-century tower, 2 bathrooms." });
+
+add({ key:"comfy", city:"lecce", src:"Airbnb", id:"37669407",
+  name:"Comfortable flat 5 mins walk historical centre", photos:L(0,"comfy",5),
+  area:"Outside the city walls, to the west. 5 min walk to the centre (per host)", old:"n", oldTxt:"Outside old town",
+  walk:"≈ 15 min, 1 km (per host)", beds:"2 bedrooms, 2 beds; bed type not stated", real:"u",
+  outdoor:"Private balcony or patio (type not stated)", outShort:"Balcony/patio", view:null,
+  sea:"n", heat:"y", heatTxt:"Yes, central heating", rating:"4.91", reviews:81,
+  cancel:"Free cancellation until 7 March (for 12–19 Mar).",
+  prices:{p1:{t:505,was:589},p2:{t:505,was:589},p3:{t:505,was:589}}, extra:"Bikes available for guests." });
+
+add({ key:"heart", city:"lecce", src:"Airbnb", id:"6334591",
+  name:"Apartment in the heart of Lecce", photos:L(0,"heart",5),
+  area:"South-east of the centre, ±700 m from Piazza Sant'Oronzo (map pin)", old:"u", oldTxt:"Near old town",
+  walk:"≈ 11 min (estimated)", beds:"Bedroom 1: 2 single beds · Bedroom 2: 1 double bed", real:"y",
+  outdoor:"Private balcony or patio (type not stated)", outShort:"Balcony/patio", view:null,
+  sea:"n", heat:"y", heatTxt:"Yes", rating:"4.81", reviews:126,
+  cancel:"Free cancellation until 7 March (for 12–19 Mar).",
+  prices:{p1:{t:505,was:553},p2:{t:505,was:553},p3:{t:505,was:553}} });
+
+add({ key:"frarita", city:"lecce", src:"Airbnb", id:"1383147538321079663",
+  name:"FraRitaHome", photos:L(0,"frarita",5),
+  area:"By the MUSA museum, ±10 min walk to Piazza del Duomo (per Airbnb)", old:"u", oldTxt:"Near old town",
+  walk:"≈ 17 min (estimated)", beds:"1 bedroom, 2 beds, max. 4 guests; bed type not stated", real:"u",
+  outdoor:"Patio or balcony (type not stated)", outShort:"Balcony/patio", view:null,
+  sea:"n", heat:"y", heatTxt:"Yes", rating:"4.91", reviews:122,
+  cancel:"Free cancellation until 11 March (for 12–19 Mar).",
+  prices:{p1:{t:548,was:608},p2:{t:548,was:608},p3:{t:554,was:614}} });
+
+add({ key:"barocco", city:"lecce", src:"Airbnb", id:"3797558",
+  name:"Barocco Dream", photos:L(0,"barocco",5),
+  area:"North side of the centre, map pin ±400 m from Piazza Sant'Oronzo", old:"u", oldTxt:"Edge of old town (not sure)",
+  walk:"≈ 19 min (estimated)", beds:"1 bedroom: 1 double bed · 2 living rooms: 1 sofa bed each", real:"n",
+  outdoor:"Private balcony or patio (type not stated)", outShort:"Balcony/patio", view:null,
+  sea:"n", heat:"y", heatTxt:"Yes", rating:"4.91", reviews:152,
+  cancel:"Free cancellation until 11 March (for 12–19 Mar).",
+  prices:{p1:{t:635,was:754},p2:{t:635,was:754},p3:{t:635,was:754}} });
+
+add({ key:"kora", city:"lecce", src:"Booking", slug:"kora-eco-residence",
+  name:"Kora Eco Residence", photos:L(0,"kora",5),
+  area:"Viale Gallipoli 1/f, less than 1 km from Piazza Sant'Oronzo (per Booking)", old:"n", oldTxt:"Outside old town",
+  walk:null, beds:"1 bedroom: 1 large double bed · living room: 1 sofa bed", real:"n",
+  outdoor:"Terrace, balcony and patio", outShort:"Terrace + balcony", view:null,
+  sea:"n", heat:"u", heatTxt:null, rating:"9.7/10", reviews:86,
+  cancel:"This price is non-refundable. With free cancellation (until 7 March) it costs €730.",
+  prices:{p1:{t:660},p2:{t:660},p3:{t:660}}, extra:"Booking says 'includes taxes and charges', so the tourist tax may already be included." });
+
+add({ key:"civico", city:"lecce", src:"Airbnb", id:"33177369",
+  name:"Civico 105", photos:L(0,"civico",5),
+  area:"Historic street with bars and restaurants, close to a gate of the old town (per host)", old:"u", oldTxt:"Near old town",
+  walk:"≈ 9 min (estimated)", beds:"Bedroom: 1 double bed · living room: 2 single beds + 1 sofa bed", real:"y",
+  outdoor:"Private balcony or patio (type not stated)", outShort:"Balcony/patio", view:null,
+  sea:"n", heat:"y", heatTxt:"Yes", rating:"4.96", reviews:54,
+  cancel:"Free cancellation until 7 March (for 12–19 Mar).",
+  prices:{p1:{t:679},p2:{t:679},p3:{t:679}}, extra:"2nd (top) floor, no lift." });
+
+add({ key:"dunja", city:"lecce", src:"Booking", slug:"casa-dunja",
+  name:"Casa Dunja", photos:L(0,"dunja",5),
+  area:"Via Vito Mario Stampacchia 5, 900 m from Piazza Sant'Oronzo (per Booking)", old:"n", oldTxt:"Outside old town",
+  walk:null, beds:"2 bedrooms, each 1 large double bed · 2 bathrooms", real:"y",
+  outdoor:"Terrace, courtyard view", outShort:"Terrace", view:"Courtyard",
+  sea:"n", heat:"u", heatTxt:null, rating:"9.5/10", reviews:19,
+  cancel:"Free cancellation until 11 March (for 12–19 Mar).",
+  prices:{p1:{t:695},p2:{t:695},p3:{t:695}}, extra:"100 m², ground floor. Two of you share a large double bed. Booking says 'includes taxes and charges'." });
+
+add({ key:"aretia", city:"lecce", src:"Airbnb", id:"39860413",
+  name:"Aretia Home Lecce", photos:L(0,"aretia",5),
+  area:"North side, Porta Napoli area, map pin ±650 m from Piazza Sant'Oronzo", old:"u", oldTxt:"Near old town",
+  walk:"≈ 17 min (estimated)", beds:"Bedroom 1: 1 double bed + 1 single bed · Bedroom 2: 1 single bed", real:"y",
+  outdoor:"Private balcony/patio + fenced private garden", outShort:"Garden + balcony", view:null,
+  sea:"n", heat:"y", heatTxt:"Yes", rating:"4.95", reviews:277,
+  cancel:"Free cancellation until 11 March (for 12–19 Mar).",
+  prices:{p1:{t:707},p2:{t:707},p3:{t:707}} });
+
+/* ---------- BARI ---------- */
+add({ key:"seaside", city:"bari", src:"Airbnb", id:"24559976",
+  name:"Seaside Smart Stay", photos:L(0,"seaside",5),
+  area:"Centre, between the station and the seafront; Bari Vecchia on foot (per host)", old:"n", oldTxt:"Centre, not old town",
+  walk:"≈ 13 min (estimated)", beds:"Bedroom: 1 queen + 1 single bed · living room: 1 double bed", real:"y",
+  outdoor:"Patio or balcony (type not stated)", outShort:"Balcony/patio", view:null,
+  sea:"n", seaTxt:"No, but close to the sea", heat:"y", heatTxt:"Yes", rating:"4.64", reviews:590,
+  cancel:"Free cancellation until 10 February (for 12–19 Mar).",
+  prices:{p1:{t:485},p2:{t:485},p3:{t:485}}, extra:"40 m², ground floor, simply furnished (per host)." });
+
+add({ key:"right", city:"bari", src:"Airbnb", id:"1418668513416647672",
+  name:"RIGHT (Dimora Right&Left)", photos:L(0,"right",5),
+  area:"Murat, walking distance to Bari Vecchia (per host)", old:"u", oldTxt:"Near old town",
+  walk:"≈ 20 min (per host)", beds:"1 bedroom: double bed 140×190 · living room: sofa bed 135×195", real:"n",
+  outdoor:"Balcony, courtyard view", outShort:"Balcony", view:"Courtyard",
+  sea:"n", heat:"y", heatTxt:"Yes, air con with heating", rating:"5.0", reviews:44,
+  cancel:"No free cancellation shown; terms not checked.",
+  prices:{p1:{t:594},p2:null,p3:null}, extra:"1st floor, no lift. Non-smoking." });
+
+add({ key:"left", city:"bari", src:"Airbnb", id:"1418685552649953331",
+  name:"LEFT (Dimora Right&Left)", photos:L(0,"left",5),
+  area:"Murat, same building as RIGHT (per host)", old:"u", oldTxt:"Near old town",
+  walk:"≈ 20 min (per host)", beds:"1 bedroom, 2 beds, max. 4 guests; bed type not checked (RIGHT has a sofa bed)", real:"u",
+  outdoor:"Private balcony or patio (type not stated)", outShort:"Balcony/patio", view:null,
+  sea:"n", heat:"y", heatTxt:"Yes", rating:"4.98", reviews:55,
+  cancel:"No free cancellation shown; terms not checked.",
+  prices:{p1:{t:621},p2:null,p3:null}, extra:"2nd floor, no lift, 35 m²." });
+
+add({ key:"treehouse", city:"bari", src:"Airbnb", id:"42041793",
+  name:"Treehouse Apt.3", photos:L(0,"treehouse",5),
+  area:"Centre (Murat), on a square with a garden", old:"n", oldTxt:"Centre, not old town",
+  walk:"≈ 10 min (per host)", beds:"One large room: 1 double bed + 2 single beds", real:"y",
+  outdoor:"Private balcony or patio, overlooking the square's garden", outShort:"Balcony/patio", view:"Garden of the square",
+  sea:"n", heat:"y", heatTxt:"Yes", rating:"4.81", reviews:171,
+  cancel:"Free cancellation until 26 February (for 12–19 Mar).",
+  prices:{p1:{t:662},p2:{t:662},p3:{t:662}}, extra:"No separate bedrooms: everything in one high, vaulted room. 2nd floor with lift." });
+
+add({ key:"manzoni", city:"bari", src:"Airbnb", id:"1707122567251355003",
+  name:"Dimora Manzoni 29", photos:L(0,"manzoni",5),
+  area:"Murat, in the 19th-century Palazzo Manzoni", old:"n", oldTxt:"Centre, not old town",
+  walk:"≈ 17 min (estimated)", beds:"1 bedroom with large double bed · living room with sofa bed", real:"n",
+  outdoor:"Small balcony", outShort:"Balcony", view:null,
+  sea:"n", heat:"y", heatTxt:"Yes, portable electric heater", rating:"4.83", reviews:23,
+  cancel:"No free cancellation shown; terms not checked.",
+  prices:{p1:{t:724},p2:{t:724},p3:{t:724}} });
+
+add({ key:"luca", city:"bari", src:"Airbnb", id:"881156148200331734",
+  name:"Luca's nice apartment in the center", photos:L(0,"luca",5),
+  area:"Centre, 800 m from Bari Vecchia and from the station (per host)", old:"n", oldTxt:"Centre, not old town",
+  walk:"≈ 10 min (per host)", beds:"Bedroom: 1 queen bed · living room: 1 sofa bed", real:"n",
+  outdoor:"Private balcony or patio (type not stated)", outShort:"Balcony/patio", view:null,
+  sea:"n", heat:"y", heatTxt:"Yes, air con with heating", rating:"4.79", reviews:296,
+  cancel:"Free cancellation until 7 March (for 12–19 Mar).",
+  prices:{p1:{t:725},p2:{t:725},p3:{t:725}}, extra:"3rd floor, no lift." });
+
+add({ key:"loft", city:"bari", src:"Airbnb", id:"1155678045108869345",
+  name:"Entire loft in the center, a stone's throw from the sea", photos:L(0,"loft",5),
+  area:"Centre, close to the sea", old:"n", oldTxt:"Centre, not old town",
+  walk:"≈ 15 min (estimated)", beds:"1 bedroom, 2 beds, 1 of which a sofa bed (small double)", real:"n",
+  outdoor:"Furnished ground-floor patio", outShort:"Patio", view:"City view",
+  sea:"n", seaTxt:"No, but close to the sea", heat:"y", heatTxt:"Yes", rating:"4.79", reviews:131,
+  cancel:"No free cancellation shown; terms not checked.",
+  prices:{p1:{t:742},p2:{t:742},p3:{t:742}} });
+
+const OUT = {
+  lecce:[
+    ["Elce Suite Apartment Residence","not free in any of the three periods"],
+    ["The Window on the Duomo","€1,510 for 7 nights (reduced from €1,643)"],
+    ["17th-century house in the historic center","€1,204"],
+    ["La Casa di Celeste","not free in any of the three periods"],
+    ["Big apartment with terrace in the city center","€1,679 on 12–19 Mar, the other two not free"],
+    ["Secret Garden in the Old Town","€1,273"],
+    ["Romantic Rooftop Residence","€1,296"],
+    ["Terrazza 44 (Booking)","€1,127 with Genius member price, otherwise €1,370"],
+    ["Luleccio (Booking)","aparthotel, max. 2 people per room, from €1,616"]
+  ],
+  bari:[
+    ["ATTICO47","€1,062 (reduced from €1,145)"],
+    ["Terrazzini in Corte","€1,349"],
+    ["Luxury Apt with Spacious Living Room & Terrace","€1,616 (reduced from €2,014)"],
+    ["Windows on the sea","max. 2 guests"],
+    ["House in the center with terrace","€1,210 (reduced from €1,337)"]
+  ]
+};
+
+/* ---------- helpers ---------- */
+const eur = n => new Intl.NumberFormat("en-IE",{style:"currency",currency:"EUR",minimumFractionDigits: n%1?2:0, maximumFractionDigits:2}).format(n);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function allin(a, k){ const p=a.prices[k]; return p ? p.t + TAX[a.city] : null; }
+function cheapest(a){ let best=null; for(const P of PERIODS){ const v=allin(a,P.k); if(v!=null && (best==null || v<best.v)) best={P,v}; } return best; }
+function link(a, P){
+  if(a.src==="Airbnb") return `https://www.airbnb.com/rooms/${a.id}?check_in=${P.ci}&check_out=${P.co}&adults=3&currency=EUR`;
+  return `https://www.booking.com/hotel/it/${a.slug}.html?checkin=${P.ci}&checkout=${P.co}&group_adults=3&no_rooms=1&group_children=0&selected_currency=EUR`;
+}
+const store = {
+  get(){ try{ return new Set(JSON.parse(localStorage.getItem("puglia-favs")||"[]")); }catch(e){ return new Set(); } },
+  set(s){ try{ localStorage.setItem("puglia-favs", JSON.stringify([...s])); }catch(e){} }
+};
+let favs = store.get();
+const heartSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 20.5s-7.2-4.4-9.2-9C1.4 8.3 3.5 5 6.9 5c1.9 0 3.3 1 4.1 2.3C11.8 6 13.2 5 15.1 5c3.4 0 5.5 3.3 4.1 6.5-2 4.6-7.2 9-7.2 9z"/></svg>';
+
+function chip(cls, txt){ return `<li class="${cls}">${esc(txt)}</li>`; }
+function card(a, i){
+  const c = cheapest(a); const tax = TAX[a.city];
+  const bedChip = a.real==="y" ? chip("y","Real bed for everyone") : a.real==="n" ? chip("n","Not everyone gets a real bed") : chip("u","Beds not checked");
+  const oldChip = chip(a.old==="y"?"y":a.old==="n"?"n":"u", a.oldTxt);
+  const seaChip = chip("n", "No sea view");
+  const heatChip = a.heat==="y" ? chip("y","Heating") : chip("u","Heating not checked");
+  const walkChip = a.walk ? chip("u", "Station " + a.walk.replace(/ \(.*\)/,"")) : chip("u","Station: not checked");
+  const outChip = chip("y", a.outShort);
+  const others = PERIODS.filter(P=>P.k!==c.P.k).map(P=>{
+    const v = allin(a,P.k);
+    return `<li><span>${P.label} (${P.days})</span>${v==null?'<span class="nv">not available</span>':`<span>${eur(v)}</span>`}</li>`;
+  }).join("");
+  const p = a.prices[c.P.k];
+  const photos = a.photos.map((s,j)=>`<img src="${s}" alt="Photo ${j+1} of ${esc(a.name)}" loading="${i<2&&j<2?'eager':'lazy'}" decoding="async">`).join("");
+  const nc = '<span class="nc">not checked</span>';
+  return `<article class="card" id="c-${a.key}">
+    <div class="photos">
+      <div class="track" tabindex="0" aria-label="Photos, swipe sideways">${photos}</div>
+      <span class="rank">#${i+1} ${i===0?'cheapest':''}</span>
+      <span class="count">1 / ${a.photos.length}</span>
+      <button class="nav prev" type="button" aria-label="Previous photo">‹</button>
+      <button class="nav next" type="button" aria-label="Next photo">›</button>
+      <button class="fav" type="button" data-key="${a.key}" aria-pressed="${favs.has(a.key)}" aria-label="Save as favourite">${heartSvg}</button>
+    </div>
+    <div class="body">
+      <div class="title">
+        ${a.mine?'<span class="badge">From your own list</span>':''}
+        <h3><a href="${link(a,c.P)}" target="_blank" rel="noopener">${esc(a.name)}</a></h3>
+        <div class="sub">${a.city==="lecce"?"Lecce":"Bari"} · ${a.src} · ${a.src==="Booking"?"score ":"★ "}${a.rating} (${a.reviews} reviews)</div>
+      </div>
+      <div class="price">
+        <div class="big"><span class="amt">${eur(c.v)}</span><span class="per">all-in · ${c.P.label} (${c.P.days})</span></div>
+        <div class="split">${a.src} ${eur(p.t)}${p.was?` <span class="was">${eur(p.was)}</span> discount`:''} + tourist tax ${eur(tax)}</div>
+        <ul class="others">${others}</ul>
+      </div>
+      <ul class="chips">${outChip}${bedChip}${oldChip}${seaChip}${heatChip}${walkChip}</ul>
+      <dl class="facts">
+        <dt>Beds</dt><dd>${esc(a.beds)}</dd>
+        <dt>Outdoor</dt><dd>${esc(a.outdoor)}</dd>
+        <dt>View</dt><dd>${a.view?esc(a.view):nc}</dd>
+        <dt>Sea view</dt><dd>${esc(a.seaTxt||"No")}</dd>
+        <dt>Location</dt><dd>${esc(a.area)}</dd>
+        <dt>Station</dt><dd>${a.walk?esc(a.walk):nc}</dd>
+        <dt>Heating</dt><dd>${a.heatTxt?esc(a.heatTxt):nc}</dd>
+        <dt>Cancellation</dt><dd>${esc(a.cancel)}</dd>
+        ${a.extra?`<dt>Note</dt><dd>${esc(a.extra)}</dd>`:''}
+      </dl>
+      <a class="cta" href="${link(a,c.P)}" target="_blank" rel="noopener">Open on ${a.src} with ${c.P.label} filled in</a>
+    </div>
+    <footer><span>Price checked on 27 Nov 2026</span><span>3 adults · 7 nights</span></footer>
+  </article>`;
+}
+
+let city = "lecce";
+try{ const h=location.hash.slice(1); if(h==="bari"||h==="lecce") city=h; }catch(e){}
+
+function sorted(cty){ return A.filter(a=>a.city===cty).sort((x,y)=>cheapest(x).v-cheapest(y).v); }
+
+function renderFavs(){
+  const ul=document.getElementById("fav-list"); const items=A.filter(a=>favs.has(a.key)).sort((x,y)=>cheapest(x).v-cheapest(y).v);
+  ul.innerHTML = items.map(a=>`<li><button type="button" data-go="${a.key}"><span class="fn">${esc(a.name)} <span class="fc">· ${a.city==="lecce"?"Lecce":"Bari"}</span></span><span class="fp">${eur(cheapest(a).v)}</span></button></li>`).join("");
+  document.getElementById("fav-empty").hidden = items.length>0;
+}
+
+function render(){
+  document.body.className = city;
+  for(const b of document.querySelectorAll(".seg button")) b.setAttribute("aria-pressed", String(b.dataset.city===city));
+  for(const cty of ["lecce","bari"]){ const s=sorted(cty); document.getElementById("n-"+cty).textContent = `${s.length} homes · from ${eur(cheapest(s[0]).v)}`; }
+  document.getElementById("intro").innerHTML = `<div>${TAXNOTE[city]}</div><div>${ALLIN}</div><div>Sorted from cheapest to most expensive, by the cheapest available period.</div>`;
+  const list = sorted(city);
+  document.getElementById("list").innerHTML = list.map(card).join("");
+  const out = OUT[city];
+  document.getElementById("out").innerHTML = `<summary>Dropped from your own list (${out.length})</summary><ul>${out.map(([n,r])=>`<li><b>${esc(n)}</b>: ${esc(r)}</li>`).join("")}</ul>`;
+  wire();
+  renderFavs();
+}
+
+function wire(){
+  for(const card of document.querySelectorAll(".card")){
+    const track=card.querySelector(".track"), count=card.querySelector(".count"), n=track.children.length;
+    const idx=()=>Math.round(track.scrollLeft/track.clientWidth);
+    track.addEventListener("scroll",()=>{ count.textContent=`${idx()+1} / ${n}`; },{passive:true});
+    card.querySelector(".prev").addEventListener("click",()=>track.scrollTo({left:Math.max(0,idx()-1)*track.clientWidth,behavior:"smooth"}));
+    card.querySelector(".next").addEventListener("click",()=>track.scrollTo({left:Math.min(n-1,idx()+1)*track.clientWidth,behavior:"smooth"}));
+  }
+}
+
+document.addEventListener("click", e=>{
+  const seg=e.target.closest(".seg button");
+  if(seg){ city=seg.dataset.city; try{ history.replaceState(null,"","#"+city); }catch(_){} render(); window.scrollTo({top:0}); return; }
+  const f=e.target.closest(".fav");
+  if(f){ const k=f.dataset.key; favs.has(k)?favs.delete(k):favs.add(k); store.set(favs); f.setAttribute("aria-pressed", String(favs.has(k))); renderFavs(); return; }
+  const go=e.target.closest("[data-go]");
+  if(go){ const a=A.find(x=>x.key===go.dataset.go); if(a.city!==city){ city=a.city; render(); } document.getElementById("c-"+a.key)?.scrollIntoView({behavior:"smooth",block:"start"}); }
+});
+window.addEventListener("hashchange",()=>{ const h=location.hash.slice(1); if((h==="bari"||h==="lecce") && h!==city){ city=h; render(); } });
+render();
+</script>
+</body>
+</html>
